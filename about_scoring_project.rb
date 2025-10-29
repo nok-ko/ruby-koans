@@ -30,7 +30,41 @@ require File.expand_path(File.dirname(__FILE__) + '/neo')
 # Your goal is to write the score method.
 
 def score(dice)
+  tally = 0
   # You need to write this method
+
+  # Tally up the count of each roll:
+  rolls = Hash.new(0) # (0 so we can increment; can't += 1 on nil)
+
+  # For each roll:
+  dice.each do |roll|
+    rolls[roll] += 1
+  end
+
+  # Score sets of 3:
+  rolls.each do |roll, count| 
+    # Sets of 3:
+    if count >= 3
+      if roll == 1 
+        tally += 1000
+        # Consider those scored:
+        rolls[roll] -= 3
+      else
+        tally += 100 * roll
+        # Consider those scored:
+        rolls[roll] -= 3
+      end
+    end
+  end
+
+  # Score the remainder for 1s and 5s, if any:
+  rolls.each do |roll, count| 
+    tally += count * 50 if roll == 5
+    tally += count * 100 if roll == 1
+  end
+
+
+  return tally
 end
 
 class AboutScoringProject < Neo::Koan

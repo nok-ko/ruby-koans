@@ -15,10 +15,35 @@ require File.expand_path(File.dirname(__FILE__) + '/neo')
 class Proxy
   def initialize(target_object)
     @object = target_object
-    # ADD MORE CODE HERE
+    @messages = Hash.new(0)
   end
 
-  # WRITE CODE HERE
+  def method_missing(method, *args, &block)
+    if respond_to?(method) then
+      # Add the count:
+      @messages[method] += 1
+      return @object.send(method, *args, &block)
+    else 
+      super(method, *args, &block)
+    end
+  end
+  def messages 
+    @messages.keys
+  end
+
+  def respond_to?(method)
+    return false if @object == nil
+
+    @object.respond_to?(method)
+  end
+
+  def called?(method)
+    @messages.include?(method)
+  end
+
+  def number_of_times_called(method)
+    @messages[method]
+  end
 end
 
 # The proxy object should pass the following Koan:
